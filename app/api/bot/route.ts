@@ -3,7 +3,6 @@ import { Bot, Context, InlineKeyboard, webhookCallback } from 'grammy';
 import { STOCK_TOKENS, StockTokenConfig } from '@/lib/tokens';
 import { getTokenSnapshot } from '@/lib/market';
 
-export const dynamic = 'force-dynamic';
 export const maxDuration = 25;
 
 let cachedHandler: ((req: Request) => Promise<Response>) | null = null;
