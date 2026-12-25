@@ -43,6 +43,15 @@ function getWebhookHandler() {
   }
 
   const bot = new Bot(token);
+  bot.api.config.use(async (prev, method, payload, signal) => {
+    const res = await prev(method, payload, signal);
+    if (!res.ok && 'description' in res && typeof res.description === 'string' && res.description.includes("can't parse entities") && payload && typeof payload === 'object' && 'parse_mode' in payload) {
+      const clean = { ...(payload as unknown as Record<string, unknown>) };
+      delete clean.parse_mode;
+      return prev(method, clean as unknown as typeof payload, signal);
+    }
+    return res;
+  });
 
   const notifyAdmin = async (contextLabel: string, err: unknown) => {
     const adminId = process.env.ADMIN_TELEGRAM_ID;
@@ -73,7 +82,7 @@ function getWebhookHandler() {
         `• /openai — OpenAI Pre-IPO tracker\n` +
         `• /spacex — SpaceX Pre-IPO tracker\n` +
         `• /swap — Launch Dual-Chain Swap Mini App\n\n` +
-        `_Add @StockRadar24AI_bot to any crypto group (no admin rights needed)._`,
+        `Add @StockRadar24AI\\_bot to any crypto group (no admin rights needed).`,
       { parse_mode: 'Markdown', reply_markup: kb }
     );
   });
