@@ -69,7 +69,7 @@ function SwapAppInner() {
   const [currentUrlNoProtocol, setCurrentUrlNoProtocol] = useState('');
 
   const [evmChain, setEvmChain] = useState<EvmChainKey>(initialEvmChain);
-  const [tokenOut, setTokenOut] = useState<string>(initialToken);
+  const [tokenOut, setTokenOut] = useState<string>(/^0x[a-fA-F0-9]{40}$/.test(initialToken) ? initialToken : '');
   const [amountInNative, setAmountInNative] = useState<string>('0.01');
   const [walletAddress, setWalletAddress] = useState<string>('');
   const [quoteData, setQuoteData] = useState<QuoteData | null>(null);
@@ -93,7 +93,7 @@ function SwapAppInner() {
     const config: Record<string, unknown> = {
       displayMode: 'integrated',
       integratedTargetId: 'jupiter-terminal-container',
-      endpoint: 'https://api.mainnet-beta.solana.com',
+      endpoint: typeof window !== 'undefined' ? window.location.origin + '/api/solana-rpc' : 'https://solana-rpc.publicnode.com',
       formProps: {
         initialInputMint: 'So11111111111111111111111111111111111111112',
         initialOutputMint:
