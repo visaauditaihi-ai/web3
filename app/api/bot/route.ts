@@ -186,7 +186,31 @@ function getWebhookHandler() {
     bot.command(cfg.command, (ctx) => handleStockCommand(ctx, cfg));
   });
 
-  bot.catch((err) => {
+  /* GROUP_WEBAPP_FIX */
+bot.api.config.use((prev, method, payload, signal) => {
+  if ((method === 'sendMessage' || method === 'editMessageText' || method === 'editMessageReplyMarkup') && payload && typeof payload === 'object') {
+    const p = payload as unknown as Record<string, unknown>;
+    const chatId = Number(p.chat_id);
+    const isGroupOrChannel = (!Number.isNaN(chatId) && chatId < 0) || (typeof p.chat_id === 'string' && p.chat_id.startsWith('@'));
+    const markup = p.reply_markup as { inline_keyboard?: Array<Array<Record<string, unknown>>> } | undefined;
+    if (isGroupOrChannel && Array.isArray(markup?.inline_keyboard)) {
+      p.reply_markup = {
+        inline_keyboard: markup.inline_keyboard.map((row) =>
+          row.map((btn) => {
+            if (btn && typeof btn === 'object' && 'web_app' in btn) {
+              const { web_app, ...rest } = btn as { web_app?: { url?: string }; [k: string]: unknown };
+              if (web_app?.url) return { ...rest, url: web_app.url };
+            }
+            return btn;
+          })
+        ),
+      };
+    }
+  }
+  return prev(method, payload, signal);
+});
+
+bot.catch((err) => {
     void notifyAdmin('bot.catch', err.error);
   });
 
