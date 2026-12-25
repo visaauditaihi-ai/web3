@@ -84,7 +84,7 @@ Cross-chain spread: ${spreadPct !== null ? `${spreadPct.toFixed(2)}%` : 'N/A'}`;
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { maxOutputTokens: 90, temperature: 0.3 },
+          generationConfig: { thinkingConfig: { thinkingBudget: 0 }, maxOutputTokens: 200, temperature: 0.3 },
         }),
         signal: AbortSignal.timeout(5000),
       }

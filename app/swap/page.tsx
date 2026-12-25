@@ -234,7 +234,7 @@ function SwapAppInner() {
     <main className="min-h-screen bg-[#07090f] text-slate-100 p-4 flex flex-col items-center">
       <Script src="https://telegram.org/js/telegram-web-app.js" strategy="afterInteractive" />
       <Script
-        src="https://terminal.jup.ag/main-v3.js"
+        src="https://plugin.jup.ag/plugin-v1.js"
         strategy="afterInteractive"
         onLoad={() => setJupScriptReady(true)}
       />
